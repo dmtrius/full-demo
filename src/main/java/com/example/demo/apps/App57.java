@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Log4j2
 public class App57 {
@@ -41,7 +42,13 @@ public class App57 {
                         }
                 )
                 .count();
+        var map = names.stream()
+                .collect(Collectors.toMap(
+                        name -> name,
+                        name -> name.length()
+                ));
         log.info(count);
         log.info(list);
+        log.info(map);
     }
 }
