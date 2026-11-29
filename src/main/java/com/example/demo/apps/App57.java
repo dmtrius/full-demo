@@ -2,9 +2,11 @@ package com.example.demo.apps;
 
 import com.google.common.hash.Hashing;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -26,7 +28,7 @@ public class App57 {
     @SuppressWarnings("all")
     void m1() {
         log.info("----------");
-        var names = List.of("Alice", "Bob", "Charlie", "Diana", "Eve");
+        var names = List.of("Alice", "Bob", "Charlie", "Diana", "Eve", "7", "9", "11");
         var list = names.stream()
                 .map(
                         name -> {
@@ -42,10 +44,15 @@ public class App57 {
                         }
                 )
                 .count();
-        var map = names.stream()
+        LinkedHashMap<String, String> map = names.stream()
+                .peek(name -> log.info("Processing name [toMap]: {}", name))
                 .collect(Collectors.toMap(
                         name -> name,
-                        name -> name.length()
+                        name -> NumberUtils.isParsable(name)
+                                ? Double.valueOf(Math.sqrt(Double.parseDouble(name))).toString()
+                                : name.toUpperCase(),
+                        (v1, v2) -> v1,
+                        LinkedHashMap::new
                 ));
         log.info(count);
         log.info(list);
