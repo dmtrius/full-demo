@@ -269,6 +269,60 @@ services:
     networks:
       - services_net
 
+  ministack:
+    image: ministackorg/ministack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - MINISTACK_REGION=ap-northeast-1
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:4566/_ministack/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  stackport:
+    image: davireis/stackport:latest
+    ports:
+      - "8085:8080"
+    environment:
+      - AWS_ENDPOINT_URL=http://ministack.loc:4566
+      - STACKPORT_ALLOWED_HOSTS=stackport.loc,ministack.loc
+      - AWS_REGION=ap-northeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    extra_hosts:
+      - "ministack.loc:host-gateway"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://ministack.loc:8085/api/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    depends_on:
+      ministack:
+        condition: service_healthy
+
+  # Mock server standing in for the external API
+#  mock-api:
+#    build: ./mock-api
+#    ports:
+#      - "8000:8000"
+#    environment:
+#      - EXPECTED_API_KEY=000000000000
+
 networks:
   services_net:
     driver: bridge
