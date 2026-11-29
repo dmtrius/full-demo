@@ -44,7 +44,7 @@ public class App57 {
                         }
                 )
                 .count();
-        LinkedHashMap<String, String> map = names.stream()
+        var map = names.stream()
                 .peek(name -> log.info("Processing name [toMap]: {}", name))
                 .collect(Collectors.toMap(
                         name -> name,
