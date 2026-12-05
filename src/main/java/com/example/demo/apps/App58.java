@@ -30,6 +30,6 @@ public class App58 {
 
         IO.println(totalByName2);
     }
-}
 
-record Order(String name, int amount) {}
+    record Order(String name, int amount) {}
+}
